@@ -161,8 +161,17 @@ def test_lost_submission_reuses_uuid(workspace_browser):
     expect(page.locator("#history li")).to_have_count(1)
 
 
-@pytest.mark.parametrize("workspace_browser", [{"mode": "database"}], indirect=True)
+@pytest.mark.parametrize(
+    "workspace_browser",
+    [
+        {"mode": "database"},
+        {"mode": "database", "cleanup_delay": 2.5, "timeout": 5},
+    ],
+    indirect=True,
+    ids=["immediate-cleanup", "delayed-cleanup"],
+)
 def test_admission_refresh_in_webkit(workspace_browser):
+    """Refresh once at admission and report completion only after exact lease cleanup."""
     import time
 
     page, origin, app, provider = workspace_browser
@@ -176,8 +185,13 @@ def test_admission_refresh_in_webkit(workspace_browser):
     page.locator("#task").fill("Read database record 1")
     page.locator("#profile").select_option("database-reader")
     page.locator("#run").click()
-    expect(page.locator("#status")).to_have_text("Completed", timeout=2000)
+    # Completion includes durable cleanup and the once-per-second UI poll; it is
+    # not a two-second latency contract. Exercise cleanup beyond that old limit.
+    expect(page.locator("#status")).to_have_text("Completed", timeout=10_000)
+    expect(page.locator("#cleanup")).to_have_text("Credential cleanup: revoked")
     assert provider.calls.count("refresh_token") == 1
+    assert app.state.test_counts["read"] == 1
+    assert [request.method for request in provider.vault_calls] == ["GET", "PUT"]
 
 
 @pytest.mark.parametrize(
