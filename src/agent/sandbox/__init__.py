@@ -15,10 +15,10 @@ def available():
             all(
                 importlib.metadata.version(name) == version
                 for name, version in (
-                    ("pydantic-monty", "1.6.0"),
-                    ("pydantic-monty-client", "1.6.0"),
-                    ("pydantic-monty-runtime", "1.6.0"),
-                    ("sqlglot", "30.33.0"),
+                    ("pydantic-monty", "1.7.0"),
+                    ("pydantic-monty-client", "1.7.0"),
+                    ("pydantic-monty-runtime", "1.7.0"),
+                    ("sqlglot", "30.35.0"),
                 )
             )
             and importlib.util.find_spec("pydantic_monty") is not None
