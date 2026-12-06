@@ -18,7 +18,7 @@ def available():
                     ("pydantic-monty", "1.7.0"),
                     ("pydantic-monty-client", "1.7.0"),
                     ("pydantic-monty-runtime", "1.7.0"),
-                    ("sqlglot", "30.35.0"),
+                    ("sqlglot", "30.37.0"),
                 )
             )
             and importlib.util.find_spec("pydantic_monty") is not None
